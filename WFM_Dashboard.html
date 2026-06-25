@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WFM Demand & AI Forecast Dashboard | Pratik More</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --navy:#0B2545; --navy2:#13315C; --accent:#2E86AB; --teal:#1B998B;
+    --pink:#E63462; --gold:#C8963E; --ink:#1a2433; --muted:#6b7a90;
+    --line:#e3e9f0; --bg:#f4f7fb; --card:#ffffff;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%); color:#fff; padding:28px 0 0}
+  .htop{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px}
+  header h1{font-size:23px; font-weight:700; letter-spacing:-0.3px}
+  header .sub{color:#9fc1d8; font-size:13.5px; margin-top:4px}
+  .meta{text-align:right; font-size:12px; color:#9fc1d8}
+  .meta b{color:#fff; font-weight:600}
+
+  .tabs{display:flex; gap:4px; margin-top:22px; flex-wrap:wrap}
+  .tab{background:rgba(255,255,255,.08); color:#cdddea; border:none; padding:11px 18px;
+    font-size:13.5px; font-weight:600; border-radius:9px 9px 0 0; cursor:pointer; transition:.15s;
+    font-family:inherit}
+  .tab:hover{background:rgba(255,255,255,.16); color:#fff}
+  .tab.active{background:var(--bg); color:var(--navy)}
+
+  main{padding:26px 0 60px; min-height:60vh}
+  .page{display:none; animation:fade .3s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .pagehead{margin-bottom:18px}
+  .pagehead h2{font-size:19px; color:var(--navy); font-weight:700}
+  .pagehead p{font-size:13.5px; color:var(--muted); margin-top:2px}
+
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px;
+    position:relative; overflow:hidden}
+  .kpi::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent)}
+  .kpi.teal::before{background:var(--teal)} .kpi.pink::before{background:var(--pink)} .kpi.gold::before{background:var(--gold)}
+  .kpi .label{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:600}
+  .kpi .value{font-size:30px; font-weight:750; color:var(--navy); margin-top:6px; letter-spacing:-.5px}
+  .kpi .note{font-size:11.5px; color:var(--muted); margin-top:2px}
+
+  .grid{display:grid; gap:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:2fr 1fr}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 12px}
+  .card h3{font-size:14px; color:var(--navy); font-weight:700; margin-bottom:2px}
+  .card .csub{font-size:12px; color:var(--muted); margin-bottom:10px}
+  .chart{width:100%}
+
+  .filters{display:flex; gap:8px; align-items:center; margin-bottom:16px; flex-wrap:wrap}
+  .filters .flabel{font-size:12px; color:var(--muted); font-weight:600; margin-right:2px}
+  .chip{background:var(--card); border:1.5px solid var(--line); color:var(--ink); padding:7px 14px;
+    font-size:12.5px; font-weight:600; border-radius:20px; cursor:pointer; transition:.15s; font-family:inherit}
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--muted)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:11px; height:11px; border-radius:3px; display:inline-block}
+  .dot.line{height:3px;width:16px;border-radius:2px}
+
+  .insight{background:#eef6f4; border-left:4px solid var(--teal); border-radius:0 10px 10px 0;
+    padding:13px 16px; font-size:13px; color:#16433a; margin-top:14px}
+  .insight b{color:var(--teal)}
+  .aibanner{background:linear-gradient(120deg,#fdeef2,#fef6ec); border:1px solid #f3d9c9;
+    border-radius:14px; padding:18px 20px; margin-bottom:18px; display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+  .aibanner .big{font-size:38px; font-weight:800; color:var(--pink); line-height:1}
+  .aibanner .txt{font-size:13.5px; color:#7a3b30; flex:1; min-width:240px}
+  .aibanner .txt b{color:var(--pink)}
+  svg text{font-family:inherit}
+  footer{border-top:1px solid var(--line); padding:18px 0; text-align:center; font-size:12px; color:var(--muted)}
+  footer b{color:var(--navy)}
+  @media(max-width:780px){.kpis{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="htop">
+      <div>
+        <h1>Multi-Channel WFM Demand &amp; AI Forecast Dashboard</h1>
+        <div class="sub">12 months &middot; 4 UK sites &middot; 3 channels &middot; AI-driven demand forecasting</div>
+      </div>
+      <div class="meta">Built by <b>Pratik More</b><br>Workforce Planning &middot; Python &amp; Power BI<br><b>515,896</b> annual workload hours modelled</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-page="exec">Executive Summary</button>
+      <button class="tab" data-page="channel">Channels &amp; Digital</button>
+      <button class="tab" data-page="demand">Demand Patterns</button>
+      <button class="tab" data-page="ai">AI Forecast</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <!-- PAGE 1 -->
+  <section class="page active" id="exec">
+    <div class="pagehead"><h2>Executive Summary</h2><p>Headline demand, run-rate and digital deflection across the operation.</p></div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Total Annual Contacts</div><div class="value" id="k1"></div><div class="note">across all sites &amp; channels</div></div>
+      <div class="kpi teal"><div class="label">Avg Daily Contacts</div><div class="value" id="k2"></div><div class="note">mean per day</div></div>
+      <div class="kpi pink"><div class="label">Chatbot Deflection</div><div class="value" id="k3"></div><div class="note">of chat handled by bot</div></div>
+      <div class="kpi gold"><div class="label">Total Workload</div><div class="value" id="k4"></div><div class="note">staffable hours / year</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Daily Demand Across the Year</h3><div class="csub">Monthly contact volume &mdash; note the January renewal peak</div><div class="chart" id="c_monthly"></div></div>
+      <div class="card"><h3>Demand by Site</h3><div class="csub">Volume distribution across 4 UK sites</div><div class="chart" id="c_sites"></div></div>
+    </div>
+    <div class="insight">Demand peaks sharply in <b>January</b> (insurance renewals) and dips through summer. <b>London</b> carries the largest share of volume, with storm-driven spike days adding short-term surges that standard averages miss.</div>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="page" id="channel">
+    <div class="pagehead"><h2>Channels &amp; Digital</h2><p>Channel mix and the growing role of chatbot deflection.</p></div>
+    <div class="filters">
+      <span class="flabel">Filter channel:</span>
+      <button class="chip active" data-chan="all">All</button>
+      <button class="chip" data-chan="0">Voice</button>
+      <button class="chip" data-chan="1">Chat</button>
+      <button class="chip" data-chan="2">Email</button>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Channel Volume Split</h3><div class="csub">Total contacts by channel</div><div class="chart" id="c_chan"></div></div>
+      <div class="card"><h3>Chatbot Deflection Trend</h3><div class="csub">% of chat resolved by bot &mdash; rising across the year</div><div class="chart" id="c_bot"></div></div>
+    </div>
+    <div class="insight">Chatbot deflection climbs from <b>~20% to ~40%</b> of chat volume over the year. As digital absorbs more demand, the human FTE required for chat falls &mdash; a forecast ignoring the bot would <b>over-staff</b>.</div>
+  </section>
+
+  <!-- PAGE 3 -->
+  <section class="page" id="demand">
+    <div class="pagehead"><h2>Demand Patterns &amp; Capacity</h2><p>Day-of-week shape and true workload by channel.</p></div>
+    <div class="grid g2">
+      <div class="card"><h3>Demand by Day of Week</h3><div class="csub">Average daily contacts &mdash; Monday peak, weekend dip</div><div class="chart" id="c_dow"></div></div>
+      <div class="card"><h3>Workload Hours by Channel</h3><div class="csub">Volume &times; handle time = staffable effort</div><div class="chart" id="c_wl"></div></div>
+    </div>
+    <div class="insight"><b>Monday</b> runs well above the weekly average while weekends fall sharply &mdash; the day-of-week shape that drives scheduling. Note <b>email</b> carries disproportionate <b>workload</b> despite lower volume, because each contact takes longer to handle.</div>
+  </section>
+
+  <!-- PAGE 4 -->
+  <section class="page" id="ai">
+    <div class="pagehead"><h2>AI Demand Forecast</h2><p>Machine-learning forecast benchmarked against the traditional method.</p></div>
+    <div class="aibanner">
+      <div class="big" id="ai_imp"></div>
+      <div class="txt">percentage-point improvement in forecast accuracy. A <b>Random Forest</b> model cut error (MAPE) from <b id="ai_t"></b> with the traditional day-of-week average down to <b id="ai_a"></b> &mdash; tested on a held-out month it had never seen.</div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>AI vs Traditional Forecast</h3><div class="csub">London &middot; Voice &middot; last 30 days (held-out test)</div><div class="chart" id="c_ai"></div>
+        <div class="legend">
+          <span><i class="dot line" style="background:#1a2433"></i>Actual</span>
+          <span><i class="dot line" style="background:#E63462"></i>AI Forecast</span>
+          <span><i class="dot line" style="background:#2E86AB"></i>Traditional</span>
+        </div>
+      </div>
+      <div class="card"><h3>What Drives Demand</h3><div class="csub">Top predictors the model learned</div><div class="chart" id="c_imp"></div></div>
+    </div>
+    <div class="insight">The model found <b>volume on the same day last week</b> and <b>day of week</b> were the strongest predictors &mdash; which matches operational reality. This is predictive analytics applied directly to workforce planning.</div>
+  </section>
+
+</div>
+</main>
+
+<footer><div class="wrap">Built by <b>Pratik More</b> &middot; Data modelled in Python, visualised self-contained in HTML/SVG &middot; Forecasting via scikit-learn Random Forest</div></footer>
+
+<script>
+const DATA = {"kpis": {"total": 5532221, "avg_daily": 15157, "bot_rate": 8.7, "workload": 515896, "sites": 4, "channels": 3, "days": 365}, "monthly": {"labels": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"], "values": [419672, 437435, 410757, 455490, 487262, 469660, 537996, 543037, 430825, 459434, 444401, 436252]}, "channels": {"labels": ["Voice", "Chat", "Email"], "values": [3041073, 1577610, 913538]}, "sites": {"labels": ["London", "Birmingham", "Leeds", "Bournemouth"], "values": [1844143, 1450226, 1317618, 920234]}, "channel_mix": {"labels": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"], "voice": [250569, 256592, 237623, 260233, 274039, 260323, 293943, 291588, 228323, 239650, 227975, 220215], "chat": [105801, 113367, 108917, 122804, 134599, 132459, 154406, 159864, 128884, 140090, 138116, 138303], "email": [63302, 67476, 64217, 72453, 78624, 76878, 89647, 91585, 73618, 79694, 78310, 77734]}, "bot_trend": {"labels": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"], "values": [20.7, 22.4, 24.1, 25.8, 27.5, 29.1, 30.8, 32.5, 34.1, 35.7, 37.4, 39.1]}, "dow": {"labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "values": [20835, 17112, 17284, 17392, 18096, 7722, 7798]}, "aht": {"labels": ["Voice", "Chat", "Email"], "values": [329, 259, 488]}, "workload_channel": {"labels": ["Voice", "Chat", "Email"], "values": [278098, 113900, 123898]}, "ai": {"dates": ["02 May", "03 May", "04 May", "05 May", "06 May", "07 May", "08 May", "09 May", "10 May", "11 May", "12 May", "13 May", "14 May", "15 May", "16 May", "17 May", "18 May", "19 May", "20 May", "21 May", "22 May", "23 May", "24 May", "25 May", "26 May", "27 May", "28 May", "29 May", "30 May", "31 May"], "actual": [1227, 1291, 3305, 2886, 2795, 2767, 2831, 1194, 1291, 3265, 2804, 2792, 2774, 2866, 1159, 1223, 3076, 2858, 2744, 2792, 2825, 1311, 1268, 3491, 2796, 2806, 2843, 2960, 1232, 1261], "ai_pred": [1267, 1318, 3761, 2829, 2859, 2883, 3063, 1274, 1308, 3808, 2836, 2871, 2866, 2933, 1254, 1298, 3712, 2826, 2824, 2894, 2956, 1274, 1277, 3501, 2854, 2915, 2906, 2982, 1273, 1316], "trad_pred": [1438, 1452, 3859, 3170, 3193, 3219, 3339, 1438, 1452, 3859, 3170, 3193, 3219, 3339, 1438, 1452, 3859, 3170, 3193, 3219, 3339, 1438, 1452, 3859, 3170, 3193, 3219, 3339, 1438, 1452], "ai_mape": 4.6, "trad_mape": 15.5, "improvement": 10.9, "importance": {"labels": ["Volume same day last week", "Day of week", "Is weekend", "Yesterday's volume", "Long-term trend"], "values": [37.9, 27.6, 27.4, 2.7, 2.1]}}};
+
+// ---------- tiny SVG chart helpers (no libraries) ----------
+const NS="http://www.w3.org/2000/svg";
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":n.toLocaleString();}
+
+function barChart(id,labels,values,color,opts){
+  opts=opts||{}; const box=document.getElementById(id); box.innerHTML="";
+  const W=box.clientWidth||520, H=opts.h||260, pad={t:14,r:14,b:34,l:54};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`});
+  const max=Math.max(...values)*1.12, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const horiz=opts.horiz;
+  // gridlines
+  for(let i=0;i<=4;i++){const v=max*i/4;
+    if(!horiz){const y=pad.t+ih-(ih*i/4);
+      svg.appendChild(el("line",{x1:pad.l,y1:y,x2:W-pad.r,y2:y,stroke:"#eef2f7"}));
+      const tx=el("text",{x:pad.l-8,y:y+4,"text-anchor":"end","font-size":"10.5",fill:"#9aa7b8"});tx.textContent=fmt(Math.round(v));svg.appendChild(tx);}
+  }
+  const n=values.length, gap=horiz?10:14, bw=(horiz?ih:iw)/n-gap;
+  values.forEach((v,i)=>{
+    if(horiz){
+      const bl=iw*v/max, y=pad.t+(ih/n)*i+gap/2, x=pad.l;
+      svg.appendChild(el("rect",{x:x,y:y,width:bl,height:bw,rx:4,fill:color}));
+      const lt=el("text",{x:pad.l-8,y:y+bw/2+4,"text-anchor":"end","font-size":"11",fill:"#5b6b80","font-weight":"600"});lt.textContent=labels[i];svg.appendChild(lt);
+      const vt=el("text",{x:x+bl+6,y:y+bw/2+4,"font-size":"10.5",fill:"#9aa7b8"});vt.textContent=fmt(v);svg.appendChild(vt);
+    }else{
+      const bh=ih*v/max, x=pad.l+(iw/n)*i+gap/2, y=pad.t+ih-bh;
+      svg.appendChild(el("rect",{x:x,y:y,width:bw,height:bh,rx:4,fill:color}));
+      const lt=el("text",{x:x+bw/2,y:H-pad.b+16,"text-anchor":"middle","font-size":"10.5",fill:"#5b6b80","font-weight":"600"});lt.textContent=labels[i];svg.appendChild(lt);
+    }
+  });
+  box.appendChild(svg);
+}
+
+function lineChart(id,labels,series,opts){
+  opts=opts||{}; const box=document.getElementById(id); box.innerHTML="";
+  const W=box.clientWidth||520, H=opts.h||260, pad={t:14,r:16,b:34,l:50};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`});
+  const all=[].concat(...series.map(s=>s.data));
+  let max=Math.max(...all), min=opts.zero?0:Math.min(...all);
+  const rng=(max-min)||1; max+=rng*0.12; if(!opts.zero)min-=rng*0.08;
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b, n=labels.length;
+  for(let i=0;i<=4;i++){const y=pad.t+ih-(ih*i/4); const v=min+(max-min)*i/4;
+    svg.appendChild(el("line",{x1:pad.l,y1:y,x2:W-pad.r,y2:y,stroke:"#eef2f7"}));
+    const tx=el("text",{x:pad.l-8,y:y+4,"text-anchor":"end","font-size":"10.5",fill:"#9aa7b8"});tx.textContent=opts.pct?Math.round(v)+"%":fmt(Math.round(v));svg.appendChild(tx);}
+  const X=i=>pad.l+(iw*(n===1?0.5:i/(n-1))), Y=v=>pad.t+ih-(ih*(v-min)/(max-min));
+  // x labels (thin out if many)
+  const stepLbl=Math.ceil(n/8);
+  labels.forEach((l,i)=>{ if(i%stepLbl===0||i===n-1){const tx=el("text",{x:X(i),y:H-pad.b+16,"text-anchor":"middle","font-size":"10",fill:"#5b6b80"});tx.textContent=l;svg.appendChild(tx);}});
+  series.forEach(s=>{
+    if(s.fill){let d=`M ${X(0)} ${Y(s.data[0])}`; s.data.forEach((v,i)=>{if(i)d+=` L ${X(i)} ${Y(v)}`;}); d+=` L ${X(n-1)} ${pad.t+ih} L ${X(0)} ${pad.t+ih} Z`;
+      svg.appendChild(el("path",{d:d,fill:s.fill,opacity:s.fillOp||0.16}));}
+    let d=`M ${X(0)} ${Y(s.data[0])}`; s.data.forEach((v,i)=>{if(i)d+=` L ${X(i)} ${Y(v)}`;});
+    svg.appendChild(el("path",{d:d,fill:"none",stroke:s.color,"stroke-width":s.w||2.5,"stroke-dasharray":s.dash||"","stroke-linejoin":"round","stroke-linecap":"round"}));
+    if(opts.dots!==false&&n<=31)s.data.forEach((v,i)=>svg.appendChild(el("circle",{cx:X(i),cy:Y(v),r:s.dot||2.4,fill:s.color})));
+  });
+  box.appendChild(svg);
+}
+
+function stackedArea(id,labels,layers){
+  const box=document.getElementById(id); box.innerHTML="";
+  const W=box.clientWidth||520, H=260, pad={t:14,r:16,b:34,l:54};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`});
+  const n=labels.length, totals=labels.map((_,i)=>layers.reduce((s,l)=>s+l.data[i],0));
+  const max=Math.max(...totals)*1.1, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  for(let i=0;i<=4;i++){const y=pad.t+ih-(ih*i/4);svg.appendChild(el("line",{x1:pad.l,y1:y,x2:W-pad.r,y2:y,stroke:"#eef2f7"}));
+    const tx=el("text",{x:pad.l-8,y:y+4,"text-anchor":"end","font-size":"10.5",fill:"#9aa7b8"});tx.textContent=fmt(Math.round(max*i/4));svg.appendChild(tx);}
+  const X=i=>pad.l+(iw*(n===1?0.5:i/(n-1))), Y=v=>pad.t+ih-(ih*v/max);
+  const stepLbl=Math.ceil(n/8);
+  labels.forEach((l,i)=>{if(i%stepLbl===0||i===n-1){const tx=el("text",{x:X(i),y:H-pad.b+16,"text-anchor":"middle","font-size":"10",fill:"#5b6b80"});tx.textContent=l;svg.appendChild(tx);}});
+  const base=labels.map(()=>0);
+  layers.forEach(layer=>{
+    const top=base.map((b,i)=>b+layer.data[i]);
+    let d=`M ${X(0)} ${Y(top[0])}`; top.forEach((v,i)=>{if(i)d+=` L ${X(i)} ${Y(v)}`;});
+    for(let i=n-1;i>=0;i--)d+=` L ${X(i)} ${Y(base[i])}`; d+=" Z";
+    svg.appendChild(el("path",{d:d,fill:layer.color,opacity:.85}));
+    for(let i=0;i<n;i++)base[i]=top[i];
+  });
+  box.appendChild(svg);
+}
+
+// ---------- render ----------
+function renderAll(){
+  document.getElementById("k1").textContent=fmt(DATA.kpis.total);
+  document.getElementById("k2").textContent=fmt(DATA.kpis.avg_daily);
+  document.getElementById("k3").textContent=DATA.kpis.bot_rate+"%";
+  document.getElementById("k4").textContent=fmt(DATA.kpis.workload);
+
+  barChart("c_monthly",DATA.monthly.labels,DATA.monthly.values,"#2E86AB");
+  barChart("c_sites",DATA.sites.labels,DATA.sites.values,"#13315C",{horiz:true,h:230});
+
+  renderChannelPage("all");
+
+  barChart("c_dow",DATA.dow.labels,DATA.dow.values,"#1B998B");
+  barChart("c_wl",DATA.workload_channel.labels,DATA.workload_channel.values,"#C8963E");
+
+  document.getElementById("ai_imp").textContent="+"+DATA.ai.improvement;
+  document.getElementById("ai_t").textContent=DATA.ai.trad_mape+"%";
+  document.getElementById("ai_a").textContent=DATA.ai.ai_mape+"%";
+  lineChart("c_ai",DATA.ai.dates,[
+    {data:DATA.ai.actual,color:"#1a2433",w:2.6,dot:0},
+    {data:DATA.ai.ai_pred,color:"#E63462",w:2.2,dash:"6 4",dot:0},
+    {data:DATA.ai.trad_pred,color:"#2E86AB",w:2,dash:"2 4",dot:0}
+  ],{dots:false});
+  barChart("c_imp",DATA.ai.importance.labels,DATA.ai.importance.values,"#E63462",{horiz:true,h:230});
+}
+
+function renderChannelPage(sel){
+  if(sel==="all"){
+    barChart("c_chan",DATA.channels.labels,DATA.channels.values,"#2E86AB");
+  }else{
+    const i=+sel;
+    barChart("c_chan",[DATA.channels.labels[i]],[DATA.channels.values[i]],["#2E86AB","#1B998B","#C8963E"][i]);
+  }
+  lineChart("c_bot",DATA.bot_trend.labels,[{data:DATA.bot_trend.values,color:"#E63462",fill:"#E63462",w:2.6}],{pct:true,zero:true});
+}
+
+// ---------- interactivity ----------
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  document.getElementById(t.dataset.page).classList.add("active");
+  setTimeout(renderAll,30); // re-measure widths on the now-visible page
+}));
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+  c.classList.add("active");
+  renderChannelPage(c.dataset.chan);
+}));
+window.addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(renderAll,150);});
+renderAll();
+</script>
+</body>
+</html>
