@@ -21,7 +21,7 @@ Built in three layers:
 
 ## The Data
 
-**12 months of simulated WFM data** — 4,380 rows across:
+**12 months of simulated WFM data** 4,380 rows across:
 - 4 UK sites: Leeds, Birmingham, London, Bournemouth
 - 3 channels: Voice, Chat, Email
 - Built-in patterns: January renewal peak, Monday demand spike, 5 storm/claims event days, chatbot deflection growing from 20% to 40% across the year
@@ -46,12 +46,12 @@ A Random Forest model trained on engineered time and lag features to predict dai
 
 ### How the model works
 
-1. **Feature engineering** — converts dates into learnable signals: day of week, month, is-weekend flag, trend index, and lag features (yesterday's volume and same-day last week)
-2. **Training** — learns patterns from the first 11 months of history
-3. **Testing** — forecasts the final 30 days it has never seen
-4. **Benchmarking** — compares accuracy (MAPE) against the traditional method
+1. **Feature engineering** converts dates into learnable signals: day of week, month, is-weekend flag, trend index, and lag features (yesterday's volume and same-day last week)
+2. **Training** learns patterns from the first 11 months of history
+3. **Testing** forecasts the final 30 days it has never seen
+4. **Benchmarking** compares accuracy (MAPE) against the traditional method
 
-**Key finding:** Same-day-last-week volume was the strongest predictor, followed by day of week — which matches operational reality.
+**Key finding:** Same-day-last-week volume was the strongest predictor, followed by day of week which matches operational reality.
 
 ### How to run it
 
@@ -66,16 +66,16 @@ python wfm_ai_forecast.py
 
 **File:** `WFM_Dashboard.html`
 
-A self-contained interactive dashboard with four tabbed pages, built in raw SVG and vanilla JavaScript — no external libraries, runs offline in any browser.
+A self-contained interactive dashboard with four tabbed pages, built in raw SVG and vanilla JavaScript no external libraries, runs offline in any browser.
 
 **Live link:** [Click to explore the dashboard](https://pratikm7073.github.io/WFM_Dashboard.html)
 
 ### Pages
 
-- **Executive Summary** — 4 KPI cards, monthly demand trend, demand by site
-- **Channels & Digital** — channel split, chatbot deflection trend with Voice/Chat/Email filter
-- **Demand Patterns** — day-of-week shape, workload hours by channel
-- **AI Forecast** — AI vs traditional comparison, +10.9pt improvement, feature importance
+- **Executive Summary** 4 KPI cards, monthly demand trend, demand by site
+- **Channels & Digital** channel split, chatbot deflection trend with Voice/Chat/Email filter
+- **Demand Patterns** day-of-week shape, workload hours by channel
+- **AI Forecast** AI vs traditional comparison, +10.9pt improvement, feature importance
 
 ---
 
@@ -112,4 +112,4 @@ Erlang C model built in Excel that converts forecast volume into FTE requirement
 
 Built as a personal project to develop hands-on AI forecasting and capacity modelling capability directly applicable to modern Resource Planning and WFM Analyst roles. The project covers the full planning lifecycle: data, forecasting, capacity modelling, scenario analysis, and stakeholder-ready visualisation.
 
-> *"I built this to demonstrate that I understand both the operational side of workforce planning and the analytical techniques that are shaping its future — particularly AI-driven demand forecasting."*
+> *"I built this to demonstrate that I understand both the operational side of workforce planning and the analytical techniques that are shaping its future particularly AI-driven demand forecasting."*
